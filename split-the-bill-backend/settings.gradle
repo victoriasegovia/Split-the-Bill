@@ -1,5 +1,6 @@
-rootProject.name = 'splitthebill'
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
 
-include 'domain'
-include 'application'
-include 'infraestructure'
+rootProject.name = 'split-the-bill-backend'
+include 'stb-backend'

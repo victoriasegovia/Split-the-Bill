@@ -1,15 +1,8 @@
 plugins {
-    id 'java'
-    id 'org.springframework.boot' version '3.4.3'
-    id 'io.spring.dependency-management' version '1.1.7'
-}
+    id 'base'
 
-bootJar {
-    enabled = false
-}
-
-jar {
-    enabled = true
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
 }
 
 allprojects {
@@ -22,31 +15,25 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'java'
-    apply plugin: 'io.spring.dependency-management'
 
-    dependencyManagement {
-        imports {
-            mavenBom "org.springframework.boot:spring-boot-starter-parent:3.4.3"
+    plugins.withId('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(26)
+            }
         }
     }
 
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
-        }
-    }
-
-    dependencies {
-        compileOnly 'org.projectlombok:lombok:1.18.30'
-        annotationProcessor 'org.projectlombok:lombok:1.18.30'
-        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-        testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    }
-
-    tasks.named('test') {
+    tasks.withType(Test).configureEach {
         useJUnitPlatform()
-        environment "DOCKER_HOST", "npipe:////./pipe/podman-machine-default"
-        environment "TESTCONTAINERS_RYUK_DISABLED", "true"
+        environment 'DOCKER_HOST', 'npipe:////./pipe/podman-machine-default'
+        environment 'TESTCONTAINERS_RYUK_DISABLED', 'true'
     }
+
+}
+
+tasks.register('cleanBuild') {
+    group = 'build'
+    description = 'Clean and build all modules.'
+    dependsOn(rootProject.tasks.named('clean'), ':stb-backend:build')
 }
