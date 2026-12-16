@@ -26,8 +26,6 @@ subprojects {
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
-        environment 'DOCKER_HOST', 'npipe:////./pipe/podman-machine-default'
-        environment 'TESTCONTAINERS_RYUK_DISABLED', 'true'
     }
 
 }
