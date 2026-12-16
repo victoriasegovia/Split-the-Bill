@@ -6,7 +6,7 @@ plugins {
 }
 
 allprojects {
-    group = 'com.civica'
+    group = 'com.victoriasegovia'
     version = '0.0.1-SNAPSHOT'
 
     repositories {

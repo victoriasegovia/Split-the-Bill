@@ -22,12 +22,12 @@ dependencies {
 }
 
 springBoot {
-    mainClass = 'com.civica.splitthebill.infraestructure.SplitthebillApplication'
+    mainClass = 'com.victoriasegovia.splitthebill.infraestructure.SplitthebillApplication'
 }
 
 pitest {
-    targetClasses = ['com.civica.splitthebill.*']
-    targetTests = ['com.civica.splitthebill.*']
+    targetClasses = ['com.victoriasegovia.splitthebill.*']
+    targetTests = ['com.victoriasegovia.splitthebill.*']
 
     // mutationThreshold = 90
 
