@@ -1,0 +1,37 @@
+plugins {
+    id 'base'
+
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
+}
+
+allprojects {
+    group = 'com.victoriasegovia'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+
+    plugins.withId('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(26)
+            }
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+
+}
+
+tasks.register('cleanBuild') {
+    group = 'build'
+    description = 'Clean and build all modules.'
+    dependsOn(rootProject.tasks.named('clean'), ':stb-backend:build')
+}
