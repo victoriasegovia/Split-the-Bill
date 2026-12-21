@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: stb-mysql
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-splitthebill}
+      MYSQL_USER: ${DB_USER:-splitthebill}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-splitthebill}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+
+    ports:
+      - "${DB_PORT:-3306}:3306"
+
+    volumes:
+      - stb-mysql-data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  stb-mysql-data:
