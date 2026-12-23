@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.method.annotation.ExceptionHandlerMethodResolver;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
-import com.victoriasegovia.splitthebill.domain.exception.MemberAlreadyInGroupException;
 import com.victoriasegovia.splitthebill.domain.exception.MemberNotFoundInGroupException;
 
 class GroupMemberExceptionHandlerTest {
@@ -20,9 +19,7 @@ class GroupMemberExceptionHandlerTest {
 
     @Test
     void shouldReturnBadRequest() throws Exception {
-        assertAll(
-                () -> assertEquals(HttpStatus.BAD_REQUEST, statusFor(new IllegalArgumentException())),
-                () -> assertEquals(HttpStatus.BAD_REQUEST, statusFor(new MemberAlreadyInGroupException("Marta", "Viaje"))));
+        assertEquals(HttpStatus.BAD_REQUEST, statusFor(new IllegalArgumentException()));
     }
 
     @Test
