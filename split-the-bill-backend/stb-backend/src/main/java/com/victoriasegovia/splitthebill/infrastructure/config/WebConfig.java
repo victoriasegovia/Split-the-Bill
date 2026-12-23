@@ -1,4 +1,4 @@
-package com.victoriasegovia.splitthebill.infraestructure.config;
+package com.victoriasegovia.splitthebill.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

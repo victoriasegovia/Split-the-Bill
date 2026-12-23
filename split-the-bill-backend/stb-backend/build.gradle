@@ -22,7 +22,7 @@ dependencies {
 }
 
 springBoot {
-    mainClass = 'com.victoriasegovia.splitthebill.infraestructure.SplitthebillApplication'
+    mainClass = 'com.victoriasegovia.splitthebill.infrastructure.SplitthebillApplication'
 }
 
 pitest {
