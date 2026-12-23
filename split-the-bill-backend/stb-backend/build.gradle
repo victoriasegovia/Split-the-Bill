@@ -29,7 +29,7 @@ pitest {
     targetClasses = ['com.victoriasegovia.splitthebill.*']
     targetTests = ['com.victoriasegovia.splitthebill.*']
 
-    // mutationThreshold = 90
+    mutationThreshold = 80
 
     outputFormats = ['HTML', 'XML']
 }
