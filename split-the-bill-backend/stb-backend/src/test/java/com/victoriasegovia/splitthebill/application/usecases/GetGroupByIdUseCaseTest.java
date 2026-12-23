@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
@@ -15,34 +14,31 @@ import com.victoriasegovia.splitthebill.domain.port.outbound.GroupPortOutbound;
 
 class GetGroupByIdUseCaseTest {
 
-    private GroupPortOutbound groupRepository;
-    private GetGroupByIdUseCase useCase;
+    private static final Long GROUP_ID = 1L;
+    private static final Group GROUP = new Group(GROUP_ID, "Viaje", List.of(), List.of());
 
-    @BeforeEach
-    void setUp() {
-        groupRepository = mock(GroupPortOutbound.class);
-        useCase = new GetGroupByIdUseCase(groupRepository);
+    private final GroupPortOutbound groupRepository = mock(GroupPortOutbound.class);
+    private final GetGroupByIdUseCase getGroupByIdUseCase = new GetGroupByIdUseCase(groupRepository);
+
+    @Test
+    void get_ShouldSucceed_ReturnGroup() {
+
+        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.of(GROUP));
+
+        assertEquals(GROUP, getGroupByIdUseCase.get(GROUP_ID));
     }
 
     @Test
-    void get_ShouldReturnGroup() {
+    void get_ShouldNotSucceed_ThrowGroupNotFoundException() {
 
-        Group group = new Group(1L, "Viaje", List.of(), List.of());
-        when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
+        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.empty());
 
-        assertEquals(group, useCase.get(1L));
+        assertThrows(GroupNotFoundException.class, () -> getGroupByIdUseCase.get(GROUP_ID));
     }
 
     @Test
-    void get_ShouldThrowWhenGroupDoesNotExist() {
+    void get_ShouldNotSucceed_ThrowNullPointerException() {
 
-        when(groupRepository.findById(1L)).thenReturn(Optional.empty());
-
-        assertThrows(GroupNotFoundException.class, () -> useCase.get(1L));
-    }
-
-    @Test
-    void get_ShouldThrowWhenIdIsNull() {
-        assertThrows(NullPointerException.class, () -> useCase.get(null));
+        assertThrows(NullPointerException.class, () -> getGroupByIdUseCase.get(null));
     }
 }
