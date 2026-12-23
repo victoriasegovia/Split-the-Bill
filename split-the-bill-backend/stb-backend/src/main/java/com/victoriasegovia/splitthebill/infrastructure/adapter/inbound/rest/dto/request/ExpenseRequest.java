@@ -1,5 +1,6 @@
-package com.victoriasegovia.splitthebill.infraestructure.adapter.in.rest.dto;
+package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 public record ExpenseRequest(
@@ -7,7 +8,8 @@ public record ExpenseRequest(
         @NotNull
         String title,
         @NotNull
-        Long payerId,
+        @Valid
+        UserRequest payer,
         @NotNull
         Long groupId,
         @NotNull

@@ -1,4 +1,4 @@
-package com.victoriasegovia.splitthebill.infraestructure.adapter.in.rest.dto;
+package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response;
 
 import java.util.List;
 
