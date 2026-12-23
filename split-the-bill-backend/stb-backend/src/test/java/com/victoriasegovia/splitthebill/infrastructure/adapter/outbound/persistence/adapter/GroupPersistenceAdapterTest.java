@@ -1,68 +1,65 @@
 package com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.adapter;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.victoriasegovia.splitthebill.domain.model.Group;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.entity.GroupEntity;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.mapper.GroupExpensePersistenceMapper;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.mapper.GroupMemberPersistenceMapper;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.mapper.GroupPersistenceMapper;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.repository.JpaGroupRepository;
 
 class GroupPersistenceAdapterTest {
 
-    private static final GroupEntity ENTITY = new GroupEntity(1L, "Viaje", List.of(), List.of());
-    private static final Group GROUP = new Group(1L, "Viaje", List.of(), List.of());
+    private static final Long GROUP_ID = 1L;
+    private static final String GROUP_NAME = "Viaje";
+    private static final Group NEW_GROUP = new Group(null, GROUP_NAME, List.of(), List.of());
+    private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(), List.of());
+    private static final GroupEntity NEW_GROUP_ENTITY = new GroupEntity(null, GROUP_NAME, List.of(), List.of());
+    private static final GroupEntity GROUP_ENTITY = new GroupEntity(GROUP_ID, GROUP_NAME, List.of(), List.of());
 
-    private JpaGroupRepository jpaGroupRepository;
-    private GroupPersistenceAdapter adapter;
+    private final JpaGroupRepository jpaGroupRepository = mock(JpaGroupRepository.class);
+    private final GroupPersistenceMapper groupPersistenceMapper = mock(GroupPersistenceMapper.class);
+    private final GroupPersistenceAdapter groupPersistenceAdapter = new GroupPersistenceAdapter(jpaGroupRepository,
+            groupPersistenceMapper);
 
-    @BeforeEach
-    void setUp() {
-        jpaGroupRepository = mock(JpaGroupRepository.class);
-        GroupPersistenceMapper mapper = new GroupPersistenceMapper(
-                new GroupMemberPersistenceMapper(), new GroupExpensePersistenceMapper());
+    @Test
+    void save_ShouldSucceed_ReturnSavedGroup() {
 
-        adapter = new GroupPersistenceAdapter(jpaGroupRepository, mapper);
+        when(groupPersistenceMapper.domainToEntity(NEW_GROUP)).thenReturn(NEW_GROUP_ENTITY);
+        when(jpaGroupRepository.save(NEW_GROUP_ENTITY)).thenReturn(GROUP_ENTITY);
+        when(groupPersistenceMapper.entityToDomain(GROUP_ENTITY)).thenReturn(GROUP);
+
+        assertEquals(GROUP, groupPersistenceAdapter.save(NEW_GROUP));
     }
 
     @Test
-    void save_ShouldSaveEntityAndReturnDomain() {
+    void findById_ShouldSucceed_ReturnGroup() {
 
-        when(jpaGroupRepository.save(any(GroupEntity.class))).thenReturn(ENTITY);
+        when(jpaGroupRepository.findById(GROUP_ID)).thenReturn(Optional.of(GROUP_ENTITY));
+        when(groupPersistenceMapper.entityToDomain(GROUP_ENTITY)).thenReturn(GROUP);
 
-        assertEquals(GROUP, adapter.save(new Group(null, "Viaje", List.of(), List.of())));
+        assertEquals(Optional.of(GROUP), groupPersistenceAdapter.findById(GROUP_ID));
     }
 
     @Test
-    void findById_ShouldReturnGroupWhenExists() {
+    void findById_ShouldNotSucceed_ReturnEmpty() {
 
-        when(jpaGroupRepository.findById(1L)).thenReturn(Optional.of(ENTITY));
+        when(jpaGroupRepository.findById(GROUP_ID)).thenReturn(Optional.empty());
 
-        assertEquals(Optional.of(GROUP), adapter.findById(1L));
+        assertEquals(Optional.empty(), groupPersistenceAdapter.findById(GROUP_ID));
     }
 
     @Test
-    void findById_ShouldReturnEmptyWhenNotExists() {
+    void findAll_ShouldSucceed_ReturnAllGroups() {
 
-        when(jpaGroupRepository.findById(1L)).thenReturn(Optional.empty());
+        when(jpaGroupRepository.findAll()).thenReturn(List.of(GROUP_ENTITY));
+        when(groupPersistenceMapper.entityToDomain(GROUP_ENTITY)).thenReturn(GROUP);
 
-        assertTrue(adapter.findById(1L).isEmpty());
-    }
-
-    @Test
-    void findAll_ShouldReturnAllGroups() {
-
-        when(jpaGroupRepository.findAll()).thenReturn(List.of(ENTITY));
-
-        assertEquals(List.of(GROUP), adapter.findAll());
+        assertEquals(List.of(GROUP), groupPersistenceAdapter.findAll());
     }
 }
