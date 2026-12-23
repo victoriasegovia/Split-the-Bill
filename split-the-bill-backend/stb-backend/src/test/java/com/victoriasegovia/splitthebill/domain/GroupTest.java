@@ -13,96 +13,86 @@ import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 
 class GroupTest {
 
+    private static final Long GROUP_ID = 1L;
+    private static final String GROUP_NAME = "Viaje";
+    private static final String GROUP_NAME_WITH_SPACES = "  Viaje  ";
+    private static final String BLANK = "   ";
     private static final GroupMember MARTA = new GroupMember(1L, "Marta");
     private static final GroupMember UMBERTO = new GroupMember(2L, "Umberto");
+    private static final GroupExpense EXPENSE_PAID_BY_MARTA = new GroupExpense(null, "Pizza", MARTA, 30.0);
+    private static final GroupExpense EXPENSE_PAID_BY_UMBERTO = new GroupExpense(null, "Pizza", UMBERTO, 30.0);
+
+    private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(MARTA), List.of());
 
     @Test
-    void constructor_ShouldBuildGroupWithTrimmedName() {
+    void constructor_ShouldSucceed_TrimName() {
 
-        Group result = new Group(null, "  Viaje a Granada  ", List.of(), List.of());
+        assertEquals(GROUP_NAME, new Group(GROUP_ID, GROUP_NAME_WITH_SPACES, List.of(), List.of()).name());
+    }
+
+    @Test
+    void constructor_ShouldSucceed_ReplaceNullListsWithEmptyLists() {
+
+        Group group = new Group(GROUP_ID, GROUP_NAME, null, null);
 
         assertAll(
-                () -> assertNull(result.groupId()),
-                () -> assertEquals("Viaje a Granada", result.name()),
-                () -> assertTrue(result.members().isEmpty()),
-                () -> assertTrue(result.expenses().isEmpty()));
+                () -> assertEquals(List.of(), group.members()),
+                () -> assertEquals(List.of(), group.expenses()));
     }
 
     @Test
-    void constructor_ShouldThrowWhenNameIsNull() {
-        assertThrows(NullPointerException.class, () -> new Group(null, null, List.of(), List.of()));
+    void constructor_ShouldNotSucceed_ThrowNullPointerException() {
+
+        assertThrows(NullPointerException.class, () -> new Group(GROUP_ID, null, List.of(), List.of()));
     }
 
     @Test
-    void constructor_ShouldThrowWhenNameIsBlank() {
-        assertThrows(IllegalArgumentException.class, () -> new Group(null, "   ", List.of(), List.of()));
+    void constructor_ShouldNotSucceed_ThrowIllegalArgumentException() {
+
+        assertThrows(IllegalArgumentException.class, () -> new Group(GROUP_ID, BLANK, List.of(), List.of()));
     }
 
     @Test
-    void constructor_ShouldReplaceNullCollectionsWithEmptyLists() {
+    void members_ShouldNotSucceed_ThrowUnsupportedOperationException() {
 
-        Group result = new Group(1L, "Cena", null, null);
-
-        assertAll(
-                () -> assertTrue(result.members().isEmpty()),
-                () -> assertTrue(result.expenses().isEmpty()));
+        assertThrows(UnsupportedOperationException.class, () -> GROUP.members().add(UMBERTO));
     }
 
     @Test
-    void members_ShouldBeUnmodifiable() {
+    void addMember_ShouldSucceed_ReturnGroupWithNewMember() {
 
-        List<GroupMember> members = new Group(1L, "Cena", List.of(MARTA), List.of()).members();
-
-        assertThrows(UnsupportedOperationException.class, () -> members.add(UMBERTO));
-    }
-
-    @Test
-    void addMember_ShouldReturnGroupWithNewMemberAndKeepOriginalUnchanged() {
-
-        Group group = new Group(1L, "Cena", List.of(MARTA), List.of());
-
-        Group result = group.addMember(UMBERTO);
+        Group result = GROUP.addMember(UMBERTO);
 
         assertAll(
                 () -> assertEquals(List.of(MARTA, UMBERTO), result.members()),
-                () -> assertEquals(List.of(MARTA), group.members()));
+                () -> assertEquals(List.of(MARTA), GROUP.members()));
     }
 
     @Test
-    void addMember_ShouldThrowWhenMemberIsNull() {
+    void addMember_ShouldNotSucceed_ThrowNullPointerException() {
 
-        Group group = new Group(1L, "Cena", List.of(), List.of());
-
-        assertThrows(NullPointerException.class, () -> group.addMember(null));
+        assertThrows(NullPointerException.class, () -> GROUP.addMember(null));
     }
 
     @Test
-    void addExpense_ShouldReturnGroupWithNewExpenseAndKeepOriginalUnchanged() {
+    void addExpense_ShouldSucceed_ReturnGroupWithNewExpense() {
 
-        Group group = new Group(1L, "Cena", List.of(MARTA), List.of());
-        GroupExpense pizza = new GroupExpense(null, "Pizza", MARTA, 30.0);
-
-        Group result = group.addExpense(pizza);
+        Group result = GROUP.addExpense(EXPENSE_PAID_BY_MARTA);
 
         assertAll(
-                () -> assertEquals(List.of(pizza), result.expenses()),
-                () -> assertTrue(group.expenses().isEmpty()));
+                () -> assertEquals(List.of(EXPENSE_PAID_BY_MARTA), result.expenses()),
+                () -> assertEquals(List.of(), GROUP.expenses()));
     }
 
     @Test
-    void addExpense_ShouldThrowWhenPayerIsNotAMember() {
+    void addExpense_ShouldNotSucceed_ThrowMemberNotFoundInGroupException() {
 
-        Group group = new Group(1L, "Cena", List.of(MARTA), List.of());
-        GroupExpense pizza = new GroupExpense(null, "Pizza", UMBERTO, 30.0);
-
-        assertThrows(MemberNotFoundInGroupException.class, () -> group.addExpense(pizza));
+        assertThrows(MemberNotFoundInGroupException.class, () -> GROUP.addExpense(EXPENSE_PAID_BY_UMBERTO));
     }
 
     @Test
-    void addExpense_ShouldThrowWhenExpenseIsNull() {
+    void addExpense_ShouldNotSucceed_ThrowNullPointerException() {
 
-        Group group = new Group(1L, "Cena", List.of(MARTA), List.of());
-
-        assertThrows(NullPointerException.class, () -> group.addExpense(null));
+        assertThrows(NullPointerException.class, () -> GROUP.addExpense(null));
     }
 }

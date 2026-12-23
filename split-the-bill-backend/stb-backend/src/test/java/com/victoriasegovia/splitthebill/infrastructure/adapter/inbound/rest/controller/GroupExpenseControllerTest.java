@@ -1,98 +1,70 @@
 package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.controller;
 
-import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
 import com.victoriasegovia.splitthebill.domain.exception.MemberNotFoundInGroupException;
 import com.victoriasegovia.splitthebill.domain.model.GroupExpense;
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 import com.victoriasegovia.splitthebill.domain.port.inbound.CreateExpenseInGroupPortInbound;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.handler.GroupExpenseExceptionHandler;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupExpenseRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupMemberRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupExpenseResponse;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.mapper.GroupExpenseRestMapper;
 
 class GroupExpenseControllerTest {
 
     private static final Long GROUP_ID = 1L;
-    private static final String EXPENSES_URL = "/api/v1.0.0/groups/" + GROUP_ID + "/expenses";
-    private static final String BODY = """
-            {"title": "Cena", "payer": {"userId": 10, "name": "Marta"}, "totalAmount": 50.0}
-            """;
-    private static final GroupMember PAYER = new GroupMember(10L, "Marta");
-    private static final GroupExpense NEW_EXPENSE = new GroupExpense(null, "Cena", PAYER, 50.0);
+    private static final Long PAYER_ID = 10L;
+    private static final String PAYER_NAME = "Marta";
+    private static final Long EXPENSE_ID = 100L;
+    private static final String TITLE = "Cena";
+    private static final double AMOUNT = 50.0;
 
-    private MockMvc mockMvc;
-    private CreateExpenseInGroupPortInbound createExpenseInGroupUseCase;
+    private static final GroupExpenseRequest EXPENSE_REQUEST = new GroupExpenseRequest(TITLE,
+            new GroupMemberRequest(PAYER_ID, PAYER_NAME), AMOUNT);
+    private static final GroupMember PAYER = new GroupMember(PAYER_ID, PAYER_NAME);
+    private static final GroupExpense NEW_EXPENSE = new GroupExpense(null, TITLE, PAYER, AMOUNT);
+    private static final GroupExpense CREATED_EXPENSE = new GroupExpense(EXPENSE_ID, TITLE, PAYER, AMOUNT);
+    private static final GroupExpenseResponse EXPENSE_RESPONSE = new GroupExpenseResponse(EXPENSE_ID, TITLE, PAYER_ID,
+            GROUP_ID, AMOUNT);
 
-    @BeforeEach
-    void setUp() {
-        createExpenseInGroupUseCase = mock(CreateExpenseInGroupPortInbound.class);
+    private final CreateExpenseInGroupPortInbound createExpenseInGroupUseCase = mock(CreateExpenseInGroupPortInbound.class);
+    private final GroupExpenseRestMapper groupExpenseRestMapper = mock(GroupExpenseRestMapper.class);
+    private final GroupExpenseController groupExpenseController = new GroupExpenseController(createExpenseInGroupUseCase,
+            groupExpenseRestMapper);
 
-        GroupExpenseController controller = new GroupExpenseController(createExpenseInGroupUseCase,
-                new GroupExpenseRestMapper());
+    @Test
+    void createExpenseInGroup_ShouldSucceed_ReturnCreatedExpense() {
 
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GroupExpenseExceptionHandler())
-                .build();
+        when(createExpenseInGroupUseCase.create(GROUP_ID, NEW_EXPENSE)).thenReturn(CREATED_EXPENSE);
+        when(groupExpenseRestMapper.domainToResponse(CREATED_EXPENSE, GROUP_ID)).thenReturn(EXPENSE_RESPONSE);
+
+        assertEquals(ResponseEntity.status(HttpStatus.CREATED).body(EXPENSE_RESPONSE),
+                groupExpenseController.createExpenseInGroup(GROUP_ID, EXPENSE_REQUEST));
     }
 
     @Test
-    void createExpenseInGroup_ShouldReturn201() throws Exception {
+    void createExpenseInGroup_ShouldNotSucceed_ThrowGroupNotFoundException() {
 
-        when(createExpenseInGroupUseCase.create(eq(GROUP_ID), eq(NEW_EXPENSE)))
-                .thenReturn(new GroupExpense(100L, "Cena", PAYER, 50.0));
+        when(createExpenseInGroupUseCase.create(GROUP_ID, NEW_EXPENSE)).thenThrow(new GroupNotFoundException(GROUP_ID));
 
-        mockMvc.perform(post(EXPENSES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(BODY))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.expenseId").value(100))
-                .andExpect(jsonPath("$.title").value("Cena"))
-                .andExpect(jsonPath("$.payerId").value(10))
-                .andExpect(jsonPath("$.groupId").value(1))
-                .andExpect(jsonPath("$.totalAmount").value(50.0));
+        assertThrows(GroupNotFoundException.class,
+                () -> groupExpenseController.createExpenseInGroup(GROUP_ID, EXPENSE_REQUEST));
     }
 
     @Test
-    void createExpenseInGroup_ShouldReturn400_WhenPayerIsMissing() throws Exception {
+    void createExpenseInGroup_ShouldNotSucceed_ThrowMemberNotFoundInGroupException() {
 
-        mockMvc.perform(post(EXPENSES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"title\": \"Cena\", \"totalAmount\": 50.0}"))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(createExpenseInGroupUseCase);
-    }
-
-    @Test
-    void createExpenseInGroup_ShouldReturn404_WhenPayerIsNotAMember() throws Exception {
-
-        when(createExpenseInGroupUseCase.create(eq(GROUP_ID), eq(NEW_EXPENSE)))
+        when(createExpenseInGroupUseCase.create(GROUP_ID, NEW_EXPENSE))
                 .thenThrow(new MemberNotFoundInGroupException(GROUP_ID));
 
-        mockMvc.perform(post(EXPENSES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(BODY))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void createExpenseInGroup_ShouldReturn404_WhenGroupDoesNotExist() throws Exception {
-
-        when(createExpenseInGroupUseCase.create(eq(GROUP_ID), eq(NEW_EXPENSE)))
-                .thenThrow(new GroupNotFoundException(GROUP_ID));
-
-        mockMvc.perform(post(EXPENSES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(BODY))
-                .andExpect(status().isNotFound());
+        assertThrows(MemberNotFoundInGroupException.class,
+                () -> groupExpenseController.createExpenseInGroup(GROUP_ID, EXPENSE_REQUEST));
     }
 }

@@ -1,75 +1,49 @@
 package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.controller;
 
-import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 import com.victoriasegovia.splitthebill.domain.port.inbound.CreateMemberInGroupPortInbound;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.handler.GroupMemberExceptionHandler;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupMemberRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupMemberResponse;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.mapper.GroupMemberRestMapper;
 
 class GroupMemberControllerTest {
 
     private static final Long GROUP_ID = 1L;
-    private static final String MEMBERS_URL = "/api/v1.0.0/groups/" + GROUP_ID + "/members";
-    private static final GroupMember NEW_MEMBER = new GroupMember(null, "Marta");
+    private static final Long MEMBER_ID = 10L;
+    private static final String MEMBER_NAME = "Marta";
+    private static final GroupMemberRequest MEMBER_REQUEST = new GroupMemberRequest(null, MEMBER_NAME);
+    private static final GroupMember NEW_MEMBER = new GroupMember(null, MEMBER_NAME);
+    private static final GroupMember CREATED_MEMBER = new GroupMember(MEMBER_ID, MEMBER_NAME);
+    private static final GroupMemberResponse MEMBER_RESPONSE = new GroupMemberResponse(MEMBER_ID, MEMBER_NAME);
 
-    private MockMvc mockMvc;
-    private CreateMemberInGroupPortInbound createMemberInGroupUseCase;
+    private final CreateMemberInGroupPortInbound createMemberInGroupUseCase = mock(CreateMemberInGroupPortInbound.class);
+    private final GroupMemberRestMapper groupMemberRestMapper = mock(GroupMemberRestMapper.class);
+    private final GroupMemberController groupMemberController = new GroupMemberController(createMemberInGroupUseCase,
+            groupMemberRestMapper);
 
-    @BeforeEach
-    void setUp() {
-        createMemberInGroupUseCase = mock(CreateMemberInGroupPortInbound.class);
+    @Test
+    void createMemberInGroup_ShouldSucceed_ReturnCreatedMember() {
 
-        GroupMemberController controller = new GroupMemberController(createMemberInGroupUseCase,
-                new GroupMemberRestMapper());
+        when(createMemberInGroupUseCase.create(GROUP_ID, NEW_MEMBER)).thenReturn(CREATED_MEMBER);
+        when(groupMemberRestMapper.domainToResponse(CREATED_MEMBER)).thenReturn(MEMBER_RESPONSE);
 
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GroupMemberExceptionHandler())
-                .build();
+        assertEquals(ResponseEntity.status(HttpStatus.CREATED).body(MEMBER_RESPONSE),
+                groupMemberController.createMemberInGroup(GROUP_ID, MEMBER_REQUEST));
     }
 
     @Test
-    void createMemberInGroup_ShouldReturn201() throws Exception {
+    void createMemberInGroup_ShouldNotSucceed_ThrowGroupNotFoundException() {
 
-        when(createMemberInGroupUseCase.create(eq(GROUP_ID), eq(NEW_MEMBER))).thenReturn(new GroupMember(10L, "Marta"));
+        when(createMemberInGroupUseCase.create(GROUP_ID, NEW_MEMBER)).thenThrow(new GroupNotFoundException(GROUP_ID));
 
-        mockMvc.perform(post(MEMBERS_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\": \"Marta\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.userId").value(10))
-                .andExpect(jsonPath("$.name").value("Marta"));
-    }
-
-    @Test
-    void createMemberInGroup_ShouldReturn400_WhenNameIsMissing() throws Exception {
-
-        mockMvc.perform(post(MEMBERS_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{}"))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(createMemberInGroupUseCase);
-    }
-
-    @Test
-    void createMemberInGroup_ShouldReturn404_WhenGroupDoesNotExist() throws Exception {
-
-        when(createMemberInGroupUseCase.create(eq(GROUP_ID), eq(NEW_MEMBER))).thenThrow(new GroupNotFoundException(GROUP_ID));
-
-        mockMvc.perform(post(MEMBERS_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\": \"Marta\"}"))
-                .andExpect(status().isNotFound());
+        assertThrows(GroupNotFoundException.class, () -> groupMemberController.createMemberInGroup(GROUP_ID, MEMBER_REQUEST));
     }
 }

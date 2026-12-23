@@ -10,28 +10,33 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persiste
 
 class GroupExpensePersistenceMapperTest {
 
-    private static final GroupMember PAYER = new GroupMember(10L, "Marta");
+    private static final Long GROUP_ID = 1L;
+    private static final Long PAYER_ID = 10L;
+    private static final Long EXPENSE_ID = 100L;
+    private static final String TITLE = "Cena";
+    private static final double AMOUNT = 50.0;
+    private static final GroupMember PAYER = new GroupMember(PAYER_ID, "Marta");
+    private static final GroupExpense EXPENSE = new GroupExpense(EXPENSE_ID, TITLE, PAYER, AMOUNT);
+    private static final GroupExpenseEntity EXPENSE_ENTITY = new GroupExpenseEntity(EXPENSE_ID, GROUP_ID, TITLE, PAYER_ID, AMOUNT);
 
-    private final GroupExpensePersistenceMapper mapper = new GroupExpensePersistenceMapper();
+    private final GroupExpensePersistenceMapper groupExpensePersistenceMapper = new GroupExpensePersistenceMapper();
 
     @Test
-    void domainToEntity_ShouldMapFieldsWithGroupIdAndPayerId() {
+    void domainToEntity_ShouldSucceed_ReturnEntityWithGroupIdAndPayerId() {
 
-        GroupExpenseEntity result = mapper.domainToEntity(new GroupExpense(100L, "Cena", PAYER, 50.0), 1L);
+        GroupExpenseEntity result = groupExpensePersistenceMapper.domainToEntity(EXPENSE, GROUP_ID);
 
         assertAll(
-                () -> assertEquals(100L, result.getId()),
-                () -> assertEquals(1L, result.getGroupId()),
-                () -> assertEquals("Cena", result.getTitle()),
-                () -> assertEquals(10L, result.getPayerId()),
-                () -> assertEquals(50.0, result.getTotalAmount()));
+                () -> assertEquals(EXPENSE_ID, result.getId()),
+                () -> assertEquals(GROUP_ID, result.getGroupId()),
+                () -> assertEquals(TITLE, result.getTitle()),
+                () -> assertEquals(PAYER_ID, result.getPayerId()),
+                () -> assertEquals(AMOUNT, result.getTotalAmount()));
     }
 
     @Test
-    void entityToDomain_ShouldMapFieldsWithGivenPayer() {
+    void entityToDomain_ShouldSucceed_ReturnExpenseWithGivenPayer() {
 
-        GroupExpense result = mapper.entityToDomain(new GroupExpenseEntity(100L, 1L, "Cena", 10L, 50.0), PAYER);
-
-        assertEquals(new GroupExpense(100L, "Cena", PAYER, 50.0), result);
+        assertEquals(EXPENSE, groupExpensePersistenceMapper.entityToDomain(EXPENSE_ENTITY, PAYER));
     }
 }

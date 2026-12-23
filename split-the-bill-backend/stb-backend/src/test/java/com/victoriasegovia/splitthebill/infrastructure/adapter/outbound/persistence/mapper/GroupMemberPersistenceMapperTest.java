@@ -9,24 +9,28 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persiste
 
 class GroupMemberPersistenceMapperTest {
 
-    private final GroupMemberPersistenceMapper mapper = new GroupMemberPersistenceMapper();
+    private static final Long GROUP_ID = 1L;
+    private static final Long MEMBER_ID = 10L;
+    private static final String MEMBER_NAME = "Marta";
+    private static final GroupMember MEMBER = new GroupMember(MEMBER_ID, MEMBER_NAME);
+    private static final GroupMemberEntity MEMBER_ENTITY = new GroupMemberEntity(MEMBER_ID, GROUP_ID, MEMBER_NAME);
+
+    private final GroupMemberPersistenceMapper groupMemberPersistenceMapper = new GroupMemberPersistenceMapper();
 
     @Test
-    void domainToEntity_ShouldMapFieldsAndGroupId() {
+    void domainToEntity_ShouldSucceed_ReturnEntityWithGroupId() {
 
-        GroupMemberEntity result = mapper.domainToEntity(new GroupMember(10L, "Marta"), 1L);
+        GroupMemberEntity result = groupMemberPersistenceMapper.domainToEntity(MEMBER, GROUP_ID);
 
         assertAll(
-                () -> assertEquals(10L, result.getId()),
-                () -> assertEquals(1L, result.getGroupId()),
-                () -> assertEquals("Marta", result.getName()));
+                () -> assertEquals(MEMBER_ID, result.getId()),
+                () -> assertEquals(GROUP_ID, result.getGroupId()),
+                () -> assertEquals(MEMBER_NAME, result.getName()));
     }
 
     @Test
-    void entityToDomain_ShouldMapFields() {
+    void entityToDomain_ShouldSucceed_ReturnMember() {
 
-        GroupMember result = mapper.entityToDomain(new GroupMemberEntity(10L, 1L, "Marta"));
-
-        assertEquals(new GroupMember(10L, "Marta"), result);
+        assertEquals(MEMBER, groupMemberPersistenceMapper.entityToDomain(MEMBER_ENTITY));
     }
 }

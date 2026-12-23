@@ -12,15 +12,16 @@ import com.victoriasegovia.splitthebill.domain.port.outbound.GroupPortOutbound;
 
 class GetAllGroupsUseCaseTest {
 
+    private static final List<Group> GROUPS = List.of(new Group(1L, "Viaje", List.of(), List.of()));
+
+    private final GroupPortOutbound groupRepository = mock(GroupPortOutbound.class);
+    private final GetAllGroupsUseCase getAllGroupsUseCase = new GetAllGroupsUseCase(groupRepository);
+
     @Test
-    void get_ShouldReturnAllGroups() {
+    void get_ShouldSucceed_ReturnAllGroups() {
 
-        GroupPortOutbound groupRepository = mock(GroupPortOutbound.class);
-        List<Group> groups = List.of(new Group(1L, "Viaje", List.of(), List.of()));
-        when(groupRepository.findAll()).thenReturn(groups);
+        when(groupRepository.findAll()).thenReturn(GROUPS);
 
-        List<Group> result = new GetAllGroupsUseCase(groupRepository).get();
-
-        assertEquals(groups, result);
+        assertEquals(GROUPS, getAllGroupsUseCase.get());
     }
 }

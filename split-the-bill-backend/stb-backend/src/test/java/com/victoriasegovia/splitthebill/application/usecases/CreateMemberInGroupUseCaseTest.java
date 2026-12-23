@@ -7,9 +7,7 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
 import com.victoriasegovia.splitthebill.domain.model.Group;
@@ -18,42 +16,34 @@ import com.victoriasegovia.splitthebill.domain.port.outbound.GroupPortOutbound;
 
 class CreateMemberInGroupUseCaseTest {
 
+    private static final Long GROUP_ID = 1L;
+    private static final String GROUP_NAME = "Viaje";
     private static final GroupMember MARTA = new GroupMember(1L, "Marta");
+    private static final GroupMember NEW_MEMBER = new GroupMember(null, "Umberto");
+    private static final GroupMember SAVED_MEMBER = new GroupMember(2L, "Umberto");
 
-    private GroupPortOutbound groupRepository;
-    private CreateMemberInGroupUseCase useCase;
+    private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(MARTA), List.of());
+    private static final Group GROUP_WITH_NEW_MEMBER = new Group(GROUP_ID, GROUP_NAME, List.of(MARTA, NEW_MEMBER), List.of());
+    private static final Group SAVED_GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(MARTA, SAVED_MEMBER), List.of());
 
-    @BeforeEach
-    void setUp() {
-        groupRepository = mock(GroupPortOutbound.class);
-        useCase = new CreateMemberInGroupUseCase(groupRepository);
+    private final GroupPortOutbound groupRepository = mock(GroupPortOutbound.class);
+    private final CreateMemberInGroupUseCase createMemberInGroupUseCase = new CreateMemberInGroupUseCase(groupRepository);
+
+    @Test
+    void create_ShouldSucceed_ReturnSavedMember() {
+
+        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.of(GROUP));
+        when(groupRepository.save(GROUP_WITH_NEW_MEMBER)).thenReturn(SAVED_GROUP);
+
+        assertEquals(SAVED_MEMBER, createMemberInGroupUseCase.create(GROUP_ID, NEW_MEMBER));
     }
 
     @Test
-    void create_ShouldAddMemberAndReturnSavedMember() {
+    void create_ShouldNotSucceed_ThrowGroupNotFoundException() {
 
-        GroupMember newMember = new GroupMember(null, "Umberto");
-        GroupMember savedMember = new GroupMember(2L, "Umberto");
-        when(groupRepository.findById(1L)).thenReturn(Optional.of(new Group(1L, "Viaje", List.of(MARTA), List.of())));
-        when(groupRepository.save(any(Group.class)))
-                .thenReturn(new Group(1L, "Viaje", List.of(MARTA, savedMember), List.of()));
+        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.empty());
 
-        GroupMember result = useCase.create(1L, newMember);
-
-        ArgumentCaptor<Group> captor = ArgumentCaptor.forClass(Group.class);
-        verify(groupRepository).save(captor.capture());
-        assertAll(
-                () -> assertEquals(savedMember, result),
-                () -> assertEquals(List.of(MARTA, newMember), captor.getValue().members()));
-    }
-
-    @Test
-    void create_ShouldThrowWhenGroupDoesNotExist() {
-
-        when(groupRepository.findById(1L)).thenReturn(Optional.empty());
-        GroupMember newMember = new GroupMember(null, "Umberto");
-
-        assertThrows(GroupNotFoundException.class, () -> useCase.create(1L, newMember));
+        assertThrows(GroupNotFoundException.class, () -> createMemberInGroupUseCase.create(GROUP_ID, NEW_MEMBER));
         verify(groupRepository, never()).save(any());
     }
 }

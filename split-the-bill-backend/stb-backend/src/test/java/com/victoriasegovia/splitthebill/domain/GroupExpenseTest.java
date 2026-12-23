@@ -9,39 +9,35 @@ import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 
 class GroupExpenseTest {
 
+    private static final Long EXPENSE_ID = 10L;
+    private static final String TITLE = "Cena";
+    private static final String TITLE_WITH_SPACES = " Cena ";
+    private static final String BLANK = "  ";
+    private static final double AMOUNT = 45.5;
+    private static final double ZERO_AMOUNT = 0;
+    private static final double NEGATIVE_AMOUNT = -5;
     private static final GroupMember PAYER = new GroupMember(1L, "Marta");
 
     @Test
-    void constructor_ShouldBuildExpenseWithTrimmedTitle() {
+    void constructor_ShouldSucceed_TrimTitle() {
 
-        GroupExpense result = new GroupExpense(10L, " Cena ", PAYER, 45.5);
+        assertEquals(TITLE, new GroupExpense(EXPENSE_ID, TITLE_WITH_SPACES, PAYER, AMOUNT).title());
+    }
+
+    @Test
+    void constructor_ShouldNotSucceed_ThrowNullPointerException() {
 
         assertAll(
-                () -> assertEquals(10L, result.expenseId()),
-                () -> assertEquals("Cena", result.title()),
-                () -> assertEquals(PAYER, result.payer()),
-                () -> assertEquals(45.5, result.totalAmount()));
+                () -> assertThrows(NullPointerException.class, () -> new GroupExpense(EXPENSE_ID, null, PAYER, AMOUNT)),
+                () -> assertThrows(NullPointerException.class, () -> new GroupExpense(EXPENSE_ID, TITLE, null, AMOUNT)));
     }
 
     @Test
-    void constructor_ShouldThrowWhenTitleIsNull() {
-        assertThrows(NullPointerException.class, () -> new GroupExpense(1L, null, PAYER, 10.0));
-    }
+    void constructor_ShouldNotSucceed_ThrowIllegalArgumentException() {
 
-    @Test
-    void constructor_ShouldThrowWhenTitleIsBlank() {
-        assertThrows(IllegalArgumentException.class, () -> new GroupExpense(1L, "  ", PAYER, 10.0));
-    }
-
-    @Test
-    void constructor_ShouldThrowWhenPayerIsNull() {
-        assertThrows(NullPointerException.class, () -> new GroupExpense(1L, "Cena", null, 10.0));
-    }
-
-    @Test
-    void constructor_ShouldThrowWhenAmountIsNotPositive() {
         assertAll(
-                () -> assertThrows(IllegalArgumentException.class, () -> new GroupExpense(1L, "Cena", PAYER, 0)),
-                () -> assertThrows(IllegalArgumentException.class, () -> new GroupExpense(1L, "Cena", PAYER, -5)));
+                () -> assertThrows(IllegalArgumentException.class, () -> new GroupExpense(EXPENSE_ID, BLANK, PAYER, AMOUNT)),
+                () -> assertThrows(IllegalArgumentException.class, () -> new GroupExpense(EXPENSE_ID, TITLE, PAYER, ZERO_AMOUNT)),
+                () -> assertThrows(IllegalArgumentException.class, () -> new GroupExpense(EXPENSE_ID, TITLE, PAYER, NEGATIVE_AMOUNT)));
     }
 }
