@@ -7,15 +7,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
-import com.victoriasegovia.splitthebill.domain.exception.MemberAlreadyInGroupException;
 import com.victoriasegovia.splitthebill.domain.exception.MemberNotFoundInGroupException;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.controller.GroupMemberController;
 
 @RestControllerAdvice(assignableTypes = GroupMemberController.class)
 public class GroupMemberExceptionHandler {
 
-    @ExceptionHandler({ MethodArgumentNotValidException.class, IllegalArgumentException.class,
-            MemberAlreadyInGroupException.class })
+    @ExceptionHandler({ MethodArgumentNotValidException.class, IllegalArgumentException.class })
     public ResponseEntity<Void> handleBadRequest() {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
     }
