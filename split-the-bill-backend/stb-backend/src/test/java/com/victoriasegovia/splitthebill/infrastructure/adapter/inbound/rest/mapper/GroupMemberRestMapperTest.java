@@ -9,18 +9,22 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.
 
 class GroupMemberRestMapperTest {
 
-    private final GroupMemberRestMapper mapper = new GroupMemberRestMapper();
+    private static final Long MEMBER_ID = 10L;
+    private static final String MEMBER_NAME = "Marta";
+    private static final GroupMember MEMBER = new GroupMember(MEMBER_ID, MEMBER_NAME);
+    private static final GroupMemberResponse MEMBER_RESPONSE = new GroupMemberResponse(MEMBER_ID, MEMBER_NAME);
+
+    private final GroupMemberRestMapper groupMemberRestMapper = new GroupMemberRestMapper();
 
     @Test
-    void domainToResponse_ShouldMapFields() {
+    void domainToResponse_ShouldSucceed_ReturnResponse() {
 
-        GroupMemberResponse result = mapper.domainToResponse(new GroupMember(10L, "Marta"));
-
-        assertEquals(new GroupMemberResponse(10L, "Marta"), result);
+        assertEquals(MEMBER_RESPONSE, groupMemberRestMapper.domainToResponse(MEMBER));
     }
 
     @Test
-    void domainToResponse_ShouldThrowWhenMemberIsNull() {
-        assertThrows(NullPointerException.class, () -> mapper.domainToResponse(null));
+    void domainToResponse_ShouldNotSucceed_ThrowNullPointerException() {
+
+        assertThrows(NullPointerException.class, () -> groupMemberRestMapper.domainToResponse(null));
     }
 }

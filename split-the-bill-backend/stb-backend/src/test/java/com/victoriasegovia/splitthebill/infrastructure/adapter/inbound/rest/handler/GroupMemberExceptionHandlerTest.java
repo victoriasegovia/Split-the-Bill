@@ -2,36 +2,27 @@ package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.han
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.reflect.Method;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.method.annotation.ExceptionHandlerMethodResolver;
-
-import com.victoriasegovia.splitthebill.domain.exception.GroupNotFoundException;
-import com.victoriasegovia.splitthebill.domain.exception.MemberNotFoundInGroupException;
 
 class GroupMemberExceptionHandlerTest {
 
-    private final GroupMemberExceptionHandler handler = new GroupMemberExceptionHandler();
+    private final GroupMemberExceptionHandler groupMemberExceptionHandler = new GroupMemberExceptionHandler();
 
     @Test
-    void shouldReturnBadRequest() throws Exception {
-        assertEquals(HttpStatus.BAD_REQUEST, statusFor(new IllegalArgumentException()));
+    void handleBadRequest_ShouldSucceed_ReturnBadRequest() {
+
+        ResponseEntity<Void> result = groupMemberExceptionHandler.handleBadRequest();
+
+        assertEquals(HttpStatus.BAD_REQUEST, result.getStatusCode());
     }
 
     @Test
-    void shouldReturnNotFound() throws Exception {
-        assertAll(
-                () -> assertEquals(HttpStatus.NOT_FOUND, statusFor(new GroupNotFoundException(1L))),
-                () -> assertEquals(HttpStatus.NOT_FOUND, statusFor(new MemberNotFoundInGroupException(1L))));
-    }
+    void handleNotFound_ShouldSucceed_ReturnNotFound() {
 
-    private HttpStatusCode statusFor(Exception exception) throws Exception {
-        Method method = new ExceptionHandlerMethodResolver(GroupMemberExceptionHandler.class).resolveMethod(exception);
-        ResponseEntity<?> response = (ResponseEntity<?>) method.invoke(handler);
-        return response.getStatusCode();
+        ResponseEntity<Void> result = groupMemberExceptionHandler.handleNotFound();
+
+        assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
     }
 }

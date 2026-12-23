@@ -12,19 +12,25 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.
 
 class GroupRestMapperTest {
 
-    private final GroupRestMapper mapper = new GroupRestMapper();
+    private static final Long GROUP_ID = 1L;
+    private static final String GROUP_NAME = "Viaje";
+    private static final String MARTA = "Marta";
+    private static final String UMBERTO = "Umberto";
+    private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME,
+            List.of(new GroupMember(10L, MARTA), new GroupMember(11L, UMBERTO)), List.of());
+    private static final GroupResponse GROUP_RESPONSE = new GroupResponse(GROUP_ID, GROUP_NAME, List.of(MARTA, UMBERTO));
+
+    private final GroupRestMapper groupRestMapper = new GroupRestMapper();
 
     @Test
-    void domainToResponse_ShouldMapFieldsWithMemberNames() {
-        Group group = new Group(1L, "Viaje", List.of(new GroupMember(10L, "Marta"), new GroupMember(11L, "Umberto")), List.of());
+    void domainToResponse_ShouldSucceed_ReturnResponseWithMemberNames() {
 
-        GroupResponse result = mapper.domainToResponse(group);
-
-        assertEquals(new GroupResponse(1L, "Viaje", List.of("Marta", "Umberto")), result);
+        assertEquals(GROUP_RESPONSE, groupRestMapper.domainToResponse(GROUP));
     }
 
     @Test
-    void domainToResponse_ShouldThrowWhenGroupIsNull() {
-        assertThrows(NullPointerException.class, () -> mapper.domainToResponse(null));
+    void domainToResponse_ShouldNotSucceed_ThrowNullPointerException() {
+
+        assertThrows(NullPointerException.class, () -> groupRestMapper.domainToResponse(null));
     }
 }
