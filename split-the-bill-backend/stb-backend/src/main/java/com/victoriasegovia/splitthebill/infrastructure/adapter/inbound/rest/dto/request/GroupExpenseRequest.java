@@ -3,14 +3,11 @@ package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
-public record ExpenseRequest(
-        Long expenseId,
+public record GroupExpenseRequest(
         @NotNull
         String title,
         @NotNull
         @Valid
-        UserRequest payer,
-        @NotNull
-        Long groupId,
+        GroupMemberRequest payer,
         @NotNull
         Double totalAmount) {}

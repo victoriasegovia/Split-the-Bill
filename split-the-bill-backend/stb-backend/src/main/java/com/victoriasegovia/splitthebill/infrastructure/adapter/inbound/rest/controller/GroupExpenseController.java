@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.victoriasegovia.splitthebill.domain.model.GroupExpense;
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 import com.victoriasegovia.splitthebill.domain.port.inbound.CreateExpenseInGroupPortInbound;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.ExpenseRequest;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.ExpenseResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupExpenseRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupExpenseResponse;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.mapper.GroupExpenseRestMapper;
 
 import jakarta.validation.Valid;
@@ -31,8 +31,8 @@ public class GroupExpenseController {
     }
 
     @PostMapping
-    public ResponseEntity<ExpenseResponse> createExpenseInGroup(@PathVariable Long groupId,
-            @Valid @RequestBody ExpenseRequest request) {
+    public ResponseEntity<GroupExpenseResponse> createExpenseInGroup(@PathVariable Long groupId,
+            @Valid @RequestBody GroupExpenseRequest request) {
         GroupMember payer = new GroupMember(request.payer().userId(), request.payer().name());
         GroupExpense newExpense = new GroupExpense(null, request.title(), payer, request.totalAmount());
 

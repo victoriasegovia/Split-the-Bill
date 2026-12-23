@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
 import com.victoriasegovia.splitthebill.domain.port.inbound.CreateMemberInGroupPortInbound;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.UserRequest;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.UserResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupMemberRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupMemberResponse;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.mapper.GroupMemberRestMapper;
 
 import jakarta.validation.Valid;
@@ -30,8 +30,8 @@ public class GroupMemberController {
     }
 
     @PostMapping
-    public ResponseEntity<UserResponse> createMemberInGroup(@PathVariable Long groupId,
-            @Valid @RequestBody UserRequest request) {
+    public ResponseEntity<GroupMemberResponse> createMemberInGroup(@PathVariable Long groupId,
+            @Valid @RequestBody GroupMemberRequest request) {
         GroupMember created = createMemberInGroupUseCase.create(groupId, new GroupMember(null, request.name()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(groupMemberRestMapper.domainToResponse(created));

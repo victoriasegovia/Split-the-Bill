@@ -2,7 +2,7 @@ package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto
 
 import jakarta.validation.constraints.NotNull;
 
-public record UserRequest(
+public record GroupMemberRequest(
     Long userId,
     @NotNull
     String name
