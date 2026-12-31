@@ -15,8 +15,8 @@ The goal is to apply modern software design patterns in a controlled environment
 * **Java 21+**
 * **Spring Boot 3.x**
 * **Gradle:** (Current roadmap: Modularizing the project into independent modules for each layer).
-* **H2 Database:** For development and testing.
-* **Testing:** JUnit 5 and Mockito for Unit and Integration tests.
+* **MySQL 8:** Local database running in a Podman container.
+* **Testing:** JUnit 5 and Mockito for Unit and Mutation tests.
 
 ---
 
@@ -40,6 +40,75 @@ src/main/java/com/yourpackage/splitthebill/
     │   └── outbound/       # Persistence Adapters (JPA/Hibernate)
     ├── mappers/            # Request/Response to DTO Mappers
     └── config/             # Framework-specific configuration
+```
+
+---
+
+## Configuration
+
+The application is configured through environment variables. Their values are **never stored in the repository**: the code only references variable names.
+
+Each environment has its own folder under `split-the-bill-backend/configs`, with an env file for that environment:
+
+```text
+split-the-bill-backend/configs/
+├── local/   .db_env.example, docker-compose.yml, db/ (SQL scripts)
+├── dev/     .db_env.example
+├── pre/     .db_env.example
+└── pro/     .db_env.example
+```
+
+Only the templates (`*.example`, without values) live in the repository. The real env files (`.db_env`) are gitignored and must never be committed.
+
+### Variables
+
+| Variable           | File      | Description                                          | Example        |
+|--------------------|-----------|------------------------------------------------------|----------------|
+| `DB_HOST`          | `.db_env` | MySQL host                                           | `localhost`    |
+| `DB_PORT`          | `.db_env` | MySQL port                                           | `3306`         |
+| `DB_NAME`          | `.db_env` | Database name                                        | `splitthebill` |
+| `DB_USER`          | `.db_env` | Database user (secret)                               | — (required)   |
+| `DB_PASSWORD`      | `.db_env` | Database password (secret)                           | — (required)   |
+| `DB_ROOT_PASSWORD` | `.db_env` | MySQL root password, only for the local container    | — (required)   |
+| `STB_ENV`          | —         | Environment whose `.db_env` is read: `local`, `dev`, `pre` or `pro` | `local`        |
+
+`STB_ENV` is optional and not secret: if it is not set, the application uses `local`.
+
+### Setup
+
+1. Copy the template of the environment to `.db_env` in the same folder.
+2. Fill in the real values.
+
+```bash
+cp split-the-bill-backend/configs/local/.db_env.example split-the-bill-backend/configs/local/.db_env
+```
+
+On startup the application reads `configs/${STB_ENV}/.db_env` automatically. A missing file is ignored, so variables can also be set directly in the environment. The path is relative to the `stb-backend` folder, which is the working directory of `./gradlew :stb-backend:bootRun`.
+
+To run against another environment, set `STB_ENV`:
+
+```bash
+STB_ENV=dev ./gradlew :stb-backend:bootRun
+```
+
+### Local database (Podman)
+
+Start MySQL passing the local env file:
+
+```bash
+podman compose -f split-the-bill-backend/configs/local/docker-compose.yml --env-file split-the-bill-backend/configs/local/.db_env up -d
+```
+
+On the first start with an empty volume, the scripts in `split-the-bill-backend/configs/local/db` run in order:
+
+- `01_mysql-database.sql` configures the database.
+- `02_mysql-schema.sql` creates the schema and indexes.
+- `03_mysql-seed-data.sql` loads the sample data.
+
+To start again from a clean database, remove the volume:
+
+```bash
+podman compose -f split-the-bill-backend/configs/local/docker-compose.yml down -v
 ```
 
 ---
