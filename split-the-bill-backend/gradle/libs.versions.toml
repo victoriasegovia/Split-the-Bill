@@ -3,9 +3,25 @@ springBoot = "4.1.0"
 springDependencyManagement = "1.1.7"
 pitestPlugin = "1.19.0"
 pitestJunit5 = "1.2.3"
+openapiGenerator = "7.12.0"
+swaggerAnnotations = "2.2.39"
+jakartaValidation = "3.1.1"
+jakartaAnnotations = "3.0.0"
+jackson = "2.19.2"
+jacksonNullable = "0.2.7"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
+
+# stb-api-contracts
+jakarta-validation = { module = "jakarta.validation:jakarta.validation-api", version.ref = "jakartaValidation" }
+jakarta-annotation = { module = "jakarta.annotation:jakarta.annotation-api", version.ref = "jakartaAnnotations" }
+jakarta-servlet = { module = "jakarta.servlet:jakarta.servlet-api" }
+swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swaggerAnnotations" }
+jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+jackson-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jacksonNullable" }
+spring-boot-context = { module = "org.springframework:spring-context" }
 
 # stb-backend
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
@@ -22,3 +38,4 @@ pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pit
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
 pitest = { id = "info.solidsoft.pitest", version.ref = "pitestPlugin" }
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapiGenerator" }
