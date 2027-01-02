@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.victoriasegovia.splitthebill.domain.model.GroupExpense;
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupExpenseResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupExpenseResponse;
 
 class GroupExpenseRestMapperTest {
 

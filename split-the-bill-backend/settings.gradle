@@ -3,4 +3,4 @@ plugins {
 }
 
 rootProject.name = 'split-the-bill-backend'
-include 'stb-backend'
+include 'stb-backend', 'stb-api-contracts:stb-api-groups'

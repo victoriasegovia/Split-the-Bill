@@ -1,0 +1,56 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
+plugins {
+    alias(libs.plugins.openapi.generator) apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: libs.plugins.spring.dependency.management.get().pluginId
+
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}"
+        }
+    }
+
+    dependencies {
+        compileOnly libs.spring.boot.starter.web
+        compileOnly libs.spring.boot.context
+        compileOnly libs.jakarta.servlet
+        compileOnly libs.jakarta.validation
+        compileOnly libs.jakarta.annotation
+        compileOnly libs.swagger.annotations
+        compileOnly libs.jackson.annotations
+        compileOnly libs.jackson.databind
+        compileOnly libs.jackson.nullable
+    }
+
+    ext.registerOpenApiVersion = { String version, String basePackage ->
+        def versionOutputDir = layout.buildDirectory.dir("generated/sources/openapi/${version}")
+        def taskName = "openApiGenerate${version.capitalize()}"
+
+        def generateTask = tasks.register(taskName, GenerateTask) {
+            generatorName = "spring"
+            inputSpec     = "$projectDir/openapi/${version}/openapi.yaml"
+            outputDir     = versionOutputDir.get().asFile.absolutePath
+            apiPackage    = "${basePackage}.${version}.api"
+            modelPackage  = "${basePackage}.${version}.dto"
+            configOptions = [
+                    interfaceOnly        : "true",
+                    skipDefaultInterface : "true",
+                    useSpringBoot4       : "true",
+                    useJakartaEe         : "true",
+                    useBeanValidation    : "true",
+                    useResponseEntity    : "false",
+                    documentationProvider: "springdoc",
+                    useTags              : "true",
+                    dateLibrary          : "java8",
+                    serializableModel    : "false"
+                ]
+        }
+
+        sourceSets.main.java.srcDir(versionOutputDir.map { it.dir("src/main/java") })
+        tasks.named('compileJava') { dependsOn generateTask }
+    }
+}

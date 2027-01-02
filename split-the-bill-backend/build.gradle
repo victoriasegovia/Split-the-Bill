@@ -32,6 +32,6 @@ subprojects {
 
 tasks.register('cleanBuild') {
     group = 'build'
-    description = 'Clean and build all modules.'
-    dependsOn(rootProject.tasks.named('clean'), ':stb-backend:build')
+    description = 'Clean and build all modules including OpenAPI generation.'
+    dependsOn(rootProject.tasks.named('clean'), ':stb-api-contracts:stb-api-groups:build', ':stb-backend:build')
 }

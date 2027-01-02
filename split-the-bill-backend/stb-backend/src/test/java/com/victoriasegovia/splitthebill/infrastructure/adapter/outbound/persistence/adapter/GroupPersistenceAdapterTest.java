@@ -6,9 +6,14 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 import org.junit.jupiter.api.Test;
 
 import com.victoriasegovia.splitthebill.domain.model.Group;
+import com.victoriasegovia.splitthebill.domain.model.PageResult;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.entity.GroupEntity;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.mapper.GroupPersistenceMapper;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.repository.JpaGroupRepository;
@@ -16,6 +21,9 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persiste
 class GroupPersistenceAdapterTest {
 
     private static final Long GROUP_ID = 1L;
+    private static final int PAGE = 0;
+    private static final int SIZE = 20;
+    private static final PageRequest PAGE_REQUEST = PageRequest.of(PAGE, SIZE, Sort.by("id"));
     private static final String GROUP_NAME = "Viaje";
     private static final Group NEW_GROUP = new Group(null, GROUP_NAME, List.of(), List.of());
     private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(), List.of());
@@ -55,11 +63,11 @@ class GroupPersistenceAdapterTest {
     }
 
     @Test
-    void findAll_ShouldSucceed_ReturnAllGroups() {
+    void findAll_ShouldSucceed_ReturnPageOfGroups() {
 
-        when(jpaGroupRepository.findAll()).thenReturn(List.of(GROUP_ENTITY));
+        when(jpaGroupRepository.findAll(PAGE_REQUEST)).thenReturn(new PageImpl<>(List.of(GROUP_ENTITY), PAGE_REQUEST, 1));
         when(groupPersistenceMapper.entityToDomain(GROUP_ENTITY)).thenReturn(GROUP);
 
-        assertEquals(List.of(GROUP), groupPersistenceAdapter.findAll());
+        assertEquals(new PageResult<>(List.of(GROUP), PAGE, SIZE, 1), groupPersistenceAdapter.findAll(PAGE, SIZE));
     }
 }

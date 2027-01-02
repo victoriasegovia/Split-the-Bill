@@ -19,8 +19,4 @@ public record GroupMember(
         
         name = name.trim();
     }
-
-    public boolean hasName(String otherName) {
-        return otherName != null && name.equalsIgnoreCase(otherName.trim());
-    }
 }

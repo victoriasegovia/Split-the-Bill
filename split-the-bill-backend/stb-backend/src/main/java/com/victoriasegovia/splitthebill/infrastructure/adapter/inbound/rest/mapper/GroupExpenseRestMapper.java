@@ -5,7 +5,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 import com.victoriasegovia.splitthebill.domain.model.GroupExpense;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupExpenseResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupExpenseResponse;
 
 @Component
 public class GroupExpenseRestMapper {

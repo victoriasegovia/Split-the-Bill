@@ -3,10 +3,14 @@ package com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persist
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.victoriasegovia.splitthebill.domain.model.Group;
+import com.victoriasegovia.splitthebill.domain.model.PageResult;
 import com.victoriasegovia.splitthebill.domain.port.outbound.GroupPortOutbound;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.entity.GroupEntity;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persistence.mapper.GroupPersistenceMapper;
@@ -14,6 +18,8 @@ import com.victoriasegovia.splitthebill.infrastructure.adapter.outbound.persiste
 
 @Repository
 public class GroupPersistenceAdapter implements GroupPortOutbound {
+
+    private static final String SORT_BY_ID = "id";
 
     private final JpaGroupRepository jpaGroupRepository;
     private final GroupPersistenceMapper groupPersistenceMapper;
@@ -42,9 +48,13 @@ public class GroupPersistenceAdapter implements GroupPortOutbound {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Group> findAll() {
-        return jpaGroupRepository.findAll().stream()
+    public PageResult<Group> findAll(int page, int size) {
+        Page<GroupEntity> entities = jpaGroupRepository.findAll(PageRequest.of(page, size, Sort.by(SORT_BY_ID)));
+
+        List<Group> groups = entities.getContent().stream()
                 .map(groupPersistenceMapper::entityToDomain)
                 .toList();
+
+        return new PageResult<>(groups, page, size, entities.getTotalElements());
     }
 }

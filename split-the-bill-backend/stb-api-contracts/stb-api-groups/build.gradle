@@ -1,0 +1,1 @@
+registerOpenApiVersion('v1', 'com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest')

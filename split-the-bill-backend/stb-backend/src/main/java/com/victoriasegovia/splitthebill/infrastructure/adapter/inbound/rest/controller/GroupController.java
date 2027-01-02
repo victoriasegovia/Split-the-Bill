@@ -1,29 +1,20 @@
 package com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.controller;
 
-import java.util.List;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.victoriasegovia.splitthebill.domain.model.Group;
+import com.victoriasegovia.splitthebill.domain.model.PageResult;
 import com.victoriasegovia.splitthebill.domain.port.inbound.CreateGroupPortInbound;
 import com.victoriasegovia.splitthebill.domain.port.inbound.GetAllGroupsPortInbound;
 import com.victoriasegovia.splitthebill.domain.port.inbound.GetGroupByIdPortInbound;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.request.GroupRequest;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupResponse;
 import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.mapper.GroupRestMapper;
-
-import jakarta.validation.Valid;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.api.GroupsApi;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupPageResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupRequest;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupResponse;
 
 @RestController
-@RequestMapping("/api/v1.0.0/groups")
-public class GroupController {
+public class GroupController implements GroupsApi {
 
     private final CreateGroupPortInbound createGroupUseCase;
     private final GetAllGroupsPortInbound getAllGroupsUseCase;
@@ -40,27 +31,25 @@ public class GroupController {
         this.groupRestMapper = groupRestMapper;
     }
 
-    @PostMapping
-    public ResponseEntity<GroupResponse> create(@Valid @RequestBody GroupRequest request) {
-        Group created = createGroupUseCase.create(request.name());
+    @Override
+    public GroupResponse createGroup(GroupRequest groupRequest) {
+        Group created = createGroupUseCase.create(groupRequest.getName());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(groupRestMapper.domainToResponse(created));
+        return groupRestMapper.domainToResponse(created);
     }
 
-    @GetMapping
-    public ResponseEntity<List<GroupResponse>> getAll() {
-        List<GroupResponse> response = getAllGroupsUseCase.get().stream()
-                .map(groupRestMapper::domainToResponse)
-                .toList();
+    @Override
+    public GroupPageResponse listGroups(Integer page, Integer size) {
+        PageResult<Group> groups = getAllGroupsUseCase.get(page, size);
 
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return groupRestMapper.domainToPageResponse(groups);
     }
 
-    @GetMapping("/{groupId}")
-    public ResponseEntity<GroupResponse> getById(@PathVariable Long groupId) {
+    @Override
+    public GroupResponse getGroupById(Long groupId) {
         Group group = getGroupByIdUseCase.get(groupId);
 
-        return ResponseEntity.status(HttpStatus.OK).body(groupRestMapper.domainToResponse(group));
+        return groupRestMapper.domainToResponse(group);
     }
 
 }

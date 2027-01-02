@@ -1,3 +1,5 @@
+name: split-the-bill
+
 services:
   mysql:
     image: mysql:8.0
