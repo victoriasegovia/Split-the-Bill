@@ -5,7 +5,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupMemberResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupMemberResponse;
 
 @Component
 public class GroupMemberRestMapper {
@@ -15,8 +15,6 @@ public class GroupMemberRestMapper {
     public GroupMemberResponse domainToResponse(GroupMember member) {
         Objects.requireNonNull(member, MEMBER_NOT_NULL);
 
-        return new GroupMemberResponse(
-                member.memberId(),
-                member.name());
+        return new GroupMemberResponse(member.memberId(), member.name());
     }
 }

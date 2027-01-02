@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import com.victoriasegovia.splitthebill.domain.model.GroupMember;
-import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.dto.response.GroupMemberResponse;
+import com.victoriasegovia.splitthebill.infrastructure.adapter.inbound.rest.v1.dto.GroupMemberResponse;
 
 class GroupMemberRestMapperTest {
 
