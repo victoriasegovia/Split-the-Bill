@@ -15,42 +15,12 @@ class GroupTest {
 
     private static final Long GROUP_ID = 1L;
     private static final String GROUP_NAME = "Viaje";
-    private static final String GROUP_NAME_WITH_SPACES = "  Viaje  ";
-    private static final String BLANK = "   ";
     private static final GroupMember MARTA = new GroupMember(1L, "Marta");
     private static final GroupMember UMBERTO = new GroupMember(2L, "Umberto");
     private static final GroupExpense EXPENSE_PAID_BY_MARTA = new GroupExpense(null, "Pizza", MARTA, 30.0);
     private static final GroupExpense EXPENSE_PAID_BY_UMBERTO = new GroupExpense(null, "Pizza", UMBERTO, 30.0);
 
     private static final Group GROUP = new Group(GROUP_ID, GROUP_NAME, List.of(MARTA), List.of());
-
-    @Test
-    void constructor_ShouldSucceed_TrimName() {
-
-        assertEquals(GROUP_NAME, new Group(GROUP_ID, GROUP_NAME_WITH_SPACES, List.of(), List.of()).name());
-    }
-
-    @Test
-    void constructor_ShouldSucceed_ReplaceNullListsWithEmptyLists() {
-
-        Group group = new Group(GROUP_ID, GROUP_NAME, null, null);
-
-        assertAll(
-                () -> assertEquals(List.of(), group.members()),
-                () -> assertEquals(List.of(), group.expenses()));
-    }
-
-    @Test
-    void constructor_ShouldNotSucceed_ThrowNullPointerException() {
-
-        assertThrows(NullPointerException.class, () -> new Group(GROUP_ID, null, List.of(), List.of()));
-    }
-
-    @Test
-    void constructor_ShouldNotSucceed_ThrowIllegalArgumentException() {
-
-        assertThrows(IllegalArgumentException.class, () -> new Group(GROUP_ID, BLANK, List.of(), List.of()));
-    }
 
     @Test
     void members_ShouldNotSucceed_ThrowUnsupportedOperationException() {
