@@ -1,10 +1,9 @@
 package com.victoriasegovia.splitthebill.application.usecases;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
 import com.victoriasegovia.splitthebill.domain.model.Group;
+import com.victoriasegovia.splitthebill.domain.model.PageResult;
 import com.victoriasegovia.splitthebill.domain.port.inbound.GetAllGroupsPortInbound;
 import com.victoriasegovia.splitthebill.domain.port.outbound.GroupPortOutbound;
 
@@ -18,8 +17,8 @@ public class GetAllGroupsUseCase implements GetAllGroupsPortInbound {
     }
 
     @Override
-    public List<Group> get() {
-        return groupRepository.findAll();
+    public PageResult<Group> get(int page, int size) {
+        return groupRepository.findAll(page, size);
     }
 
 }
